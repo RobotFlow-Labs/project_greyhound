@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "anima-greyhound"
+version = "0.2.0"
+description = "ANIMA GREYHOUND — ZoomDet rebase scaffold on YOLO26 for UAV object detection"
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.2",
+    "torchvision>=0.17",
+    "ultralytics",
+    "numpy",
+    "opencv-python-headless",
+    "pydantic>=2.0",
+    "pydantic-settings",
+    "typing-extensions>=4.9",
+]
+
+[project.optional-dependencies]
+mlx = ["mlx>=0.10", "mlx-nn"]
+dev = ["pytest", "ruff", "pre-commit"]

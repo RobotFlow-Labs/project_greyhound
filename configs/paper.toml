@@ -1,0 +1,47 @@
+[project]
+name = "anima_greyhound"
+codename = "GREYHOUND"
+wave = 10
+theme = "WARDOG"
+stage = "paper-recipe"
+
+[paper]
+title = "Adaptive Image Zoom-in with Bounding Box Transformation for UAV Object Detection"
+arxiv_id = "2602.07512"
+github = "https://github.com/twangnh/zoomdet_code"
+yolo_repo = "https://github.com/twangnh/zoomdet_yolo"
+
+[compute]
+backend = "cuda"
+batch_size_mlx = 4
+batch_size_cuda = 16
+batch_size_cpu = 1
+
+[yolo26]
+model = "yolo26m.pt"
+finetuned = "yolo26m-uav.pt"
+imgsz = 800
+conf = 0.25
+iou = 0.50
+task = "detect"
+
+[training]
+epochs = 24
+lr = 0.01
+optimizer = "sgd"
+momentum = 0.9
+weight_decay = 0.0001
+workers = 4
+
+[zoom]
+offset_backbone = "resnet18"
+offset_resolution_divisor = 8
+loss_alpha = 10.0
+loss_beta = 3.0
+loss_epsilon = 2.0
+reuse_detector_backbone = false
+
+[paths]
+dataset_volume = "/Volumes/AIFlowDev/RobotFlowLabs/datasets/"
+paper_pdf = "papers/2602.07512.pdf"
+reference_repo = "references/zoomdet_code"
