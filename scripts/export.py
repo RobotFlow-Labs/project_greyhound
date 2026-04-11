@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """GREYHOUND export workflow.
 
-Given a trained YOLO26 checkpoint and an OffsetNet checkpoint, produce:
+Given an OffsetNet checkpoint, produce:
 
-    - ``{out}/zoomdet_yolo26.pt``           (native PyTorch weights)
-    - ``{out}/zoomdet_yolo26.safetensors``  (safetensors mirror)
-    - ``{out}/zoomdet_yolo26.onnx``         (dynamic-axes ONNX)
-    - ``{out}/offsetnet_fp32.onnx``         (pure zoom front-end)
-    - ``{out}/offsetnet_fp16.onnx``         (half-precision edge variant)
+    - ``{out}/offsetnet_fp32.pt``           native PyTorch weights
+    - ``{out}/offsetnet_fp32.safetensors``  safetensors mirror
+    - ``{out}/offsetnet_fp32.onnx``         dynamic-axes ONNX (fp32)
+    - ``{out}/offsetnet_fp16.onnx``         half-precision edge variant
 
-TensorRT is produced by `trtexec` in a follow-up step. The Dockerfile
-already provides the tool; we intentionally keep the Python side free of
-the TensorRT Python bindings so this script runs on any workstation.
+The YOLO26 half of the stack is exported separately by Ultralytics'
+own CLI (``yolo export``) and consumed alongside these files at deploy
+time. TensorRT engines are produced by ``trtexec`` in a follow-up step.
+The Dockerfile already provides the tool; we intentionally keep the
+Python side free of the TensorRT Python bindings so this script runs on
+any workstation.
 
 Graceful degradation: if a dependency is missing we print the reason and
 skip that export, but we never fail loudly on optional outputs.

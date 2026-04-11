@@ -92,7 +92,12 @@ def run(cfg, args: argparse.Namespace) -> int:
     imgsz = args.imgsz or cfg.yolo26.imgsz
 
     YOLO = _import_ultralytics()
-    model = YOLO(args.model or cfg.yolo26.model)
+    # Ultralytics accepts either a checkpoint path or False/True for resume.
+    # Passing the path directly is the only way to resume from a *specific*
+    # checkpoint; booleans only resume from the most recent run.
+    resume_arg: bool | str = args.resume if args.resume else False
+    model_ref = args.resume if args.resume else (args.model or cfg.yolo26.model)
+    model = YOLO(model_ref)
     results = model.train(
         data=args.data,
         epochs=epochs,
@@ -105,7 +110,7 @@ def run(cfg, args: argparse.Namespace) -> int:
         workers=cfg.training.workers,
         project=args.project,
         name=args.name,
-        resume=args.resume is not None,
+        resume=resume_arg,
         device=0 if cfg.compute.backend == "cuda" else "cpu",
         pretrained=True,
     )

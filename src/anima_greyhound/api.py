@@ -12,9 +12,7 @@ That lets us smoke-test the container without pulling the 200 MB model.
 
 from __future__ import annotations
 
-import io
 import time
-from dataclasses import asdict
 from functools import lru_cache
 
 import cv2

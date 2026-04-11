@@ -80,12 +80,6 @@ def _normalize_xyxy(boxes: torch.Tensor, image_shape: tuple[int, int]) -> torch.
     return boxes / scale
 
 
-def _denormalize_xyxy(boxes: torch.Tensor, image_shape: tuple[int, int]) -> torch.Tensor:
-    height, width = image_shape
-    scale = boxes.new_tensor([width, height, width, height])
-    return boxes * scale
-
-
 def warp_boxes_corner_aligned(
     boxes: torch.Tensor, grid: torch.Tensor, image_shape: tuple[int, int]
 ) -> torch.Tensor:
