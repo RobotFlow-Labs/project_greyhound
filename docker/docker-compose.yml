@@ -3,11 +3,22 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
+    image: anima-greyhound:0.2.0
+    container_name: anima-greyhound
+    ports:
+      - "8000:8000"
     volumes:
-      - /Volumes/AIFlowDev/RobotFlowLabs/datasets:/data:ro
+      - /mnt/forge-data/datasets:/data:ro
+      - /mnt/artifacts-datai/checkpoints/project_greyhound:/checkpoints
     environment:
       - ANIMA_BACKEND=cuda
-      - ANIMA_CONFIG=configs/default.toml
+      - ANIMA_CONFIG=/app/configs/default.toml
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     deploy:
       resources:
         reservations:
