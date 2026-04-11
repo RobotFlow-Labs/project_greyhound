@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GREYHOUND — Adaptive Zoom UAV Detection</title>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=JetBrains+Mono:wght@400;700&family=Chakra+Petch:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --rf-accent: #FF3B00;
+      --rf-accent-glow: rgba(255, 59, 0, 0.3);
+      --rf-accent-dim: rgba(255, 59, 0, 0.15);
+      --rf-bg: #050505;
+      --rf-bg-panel: #1A1A1A;
+      --rf-border: #333333;
+      --rf-text: #ffffff;
+      --rf-text-dim: #999999;
+      --rf-text-muted: #666666;
+      --rf-success: #00FF88;
+      --rf-warning: #FFB800;
+      --rf-restricted: #9B5EFF;
+      --rf-font-display: 'Oswald', sans-serif;
+      --rf-font-mono: 'JetBrains Mono', monospace;
+      --rf-font-tech: 'Chakra Petch', sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--rf-bg);
+      color: var(--rf-text);
+      font-family: var(--rf-font-mono);
+      min-height: 100vh;
+      overflow: hidden;
+    }
+    body::before {
+      content: "";
+      position: fixed; inset: 0;
+      background:
+        linear-gradient(rgba(255, 59, 0, 0.04) 1px, transparent 1px) 0 0 / 40px 40px,
+        linear-gradient(90deg, rgba(255, 59, 0, 0.04) 1px, transparent 1px) 0 0 / 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+    body::after {
+      content: "";
+      position: fixed; inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(255, 255, 255, 0.015) 3px,
+        rgba(0, 0, 0, 0) 4px
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+    .hero-wrap {
+      position: relative;
+      width: 1280px;
+      height: 640px;
+      background: var(--rf-bg);
+      border: 1px solid var(--rf-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      z-index: 2;
+    }
+    .glow-line {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--rf-accent), transparent);
+      animation: scan 3s linear infinite;
+    }
+    @keyframes scan {
+      0%   { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+    .corner-tr, .corner-bl {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--rf-accent);
+    }
+    .corner-tr { top: 20px; right: 20px; border-left: none; border-bottom: none; }
+    .corner-bl { bottom: 20px; left: 20px; border-right: none; border-top: none; }
+
+    .pillar-tag {
+      position: absolute;
+      top: 20px;
+      left: 60px;
+      font-size: 10px;
+      color: var(--rf-accent);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-family: var(--rf-font-mono);
+    }
+    .credits {
+      position: absolute;
+      top: 20px;
+      right: 60px;
+      font-size: 10px;
+      color: var(--rf-text-dim);
+      letter-spacing: 1px;
+      text-align: right;
+      line-height: 1.8;
+      font-family: var(--rf-font-mono);
+    }
+    .credits a { color: var(--rf-accent); text-decoration: none; }
+
+    .hero-tag {
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--rf-accent);
+      border: 1px solid var(--rf-accent);
+      padding: 4px 12px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      font-family: var(--rf-font-mono);
+    }
+    .module-code {
+      font-family: var(--rf-font-display);
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--rf-text-dim);
+      letter-spacing: 6px;
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      font-family: var(--rf-font-display);
+      font-size: 80px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 0.95;
+      margin-bottom: 12px;
+    }
+    .hero-title .accent { color: var(--rf-accent); }
+    .hero-subtitle {
+      font-family: var(--rf-font-tech);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--rf-text-dim);
+      letter-spacing: 3px;
+      margin-bottom: 22px;
+      text-transform: uppercase;
+    }
+    .hero-desc {
+      font-size: 13px;
+      color: var(--rf-text-dim);
+      max-width: 780px;
+      text-align: center;
+      line-height: 1.7;
+      margin-bottom: 26px;
+      font-family: var(--rf-font-mono);
+    }
+    .stats-row {
+      display: flex;
+      gap: 24px;
+      margin-bottom: 24px;
+    }
+    .stat {
+      text-align: center;
+      padding: 12px 26px;
+      border: 1px solid var(--rf-border);
+      background: var(--rf-bg-panel);
+    }
+    .stat-value {
+      font-family: var(--rf-font-display);
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--rf-accent);
+    }
+    .stat-label {
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: var(--rf-text-dim);
+      text-transform: uppercase;
+      margin-top: 4px;
+      font-family: var(--rf-font-mono);
+    }
+    .tag-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tag {
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 4px 12px;
+      border: 1px solid var(--rf-border);
+      color: var(--rf-text-dim);
+      text-transform: uppercase;
+      font-family: var(--rf-font-mono);
+    }
+    .tag.active { border-color: var(--rf-success); color: var(--rf-success); }
+    .status-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 36px;
+      background: var(--rf-bg-panel);
+      border-top: 1px solid var(--rf-border);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 24px;
+      font-size: 11px;
+      color: var(--rf-text-dim);
+      letter-spacing: 1px;
+      font-family: var(--rf-font-mono);
+    }
+    .status-bar .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    .dot.green  { background: var(--rf-success); box-shadow: 0 0 8px var(--rf-success); }
+    .dot.orange { background: var(--rf-warning); box-shadow: 0 0 8px var(--rf-warning); }
+  </style>
+</head>
+<body>
+  <div class="hero-wrap">
+    <div class="glow-line"></div>
+    <div class="corner-tr"></div>
+    <div class="corner-bl"></div>
+
+    <div class="pillar-tag">PILLAR 02 — ANIMA SUITE // WAVE 10 WARDOG</div>
+
+    <div class="credits">
+      UPSTREAM: <a href="https://github.com/twangnh/zoomdet_code">WANG ET AL.</a><br>
+      PORT: <a href="https://robotflow-labs.github.io">ROBOTFLOW LABS</a>
+    </div>
+
+    <div class="hero-tag">MODULE WRD-12 // GREYHOUND</div>
+    <div class="module-code">PROJECT GREYHOUND</div>
+    <div class="hero-title">
+      <span class="accent">ADAPTIVE ZOOM</span> UAV DETECTION
+    </div>
+    <div class="hero-subtitle">ZOOMDET + YOLO26 &mdash; SHENZHEN ROBOT FAIR READY</div>
+
+    <p class="hero-desc">
+      A differentiable zoom front-end that magnifies small UAVs before detection, rebased onto YOLO26 for NMS-free end-to-end inference.<br>
+      Paper-faithful OffsetNet. Paper-faithful log-power zoom loss. Dual backend: CUDA and MLX. One container, one ROS2 node, zero guesswork.
+    </p>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat-value">1.8M</div>
+        <div class="stat-label">UAV Training Frames</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">+8.4</div>
+        <div class="stat-label">AP Over Baseline (Paper)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-value">8x</div>
+        <div class="stat-label">Offset Stride</div>
+      </div>
+    </div>
+
+    <div class="tag-row">
+      <span class="tag active">YOLO26</span>
+      <span class="tag active">ZOOMDET</span>
+      <span class="tag">UAV DEFENSE</span>
+      <span class="tag">RESNET18</span>
+      <span class="tag">CUDA 12.8</span>
+      <span class="tag active">DUAL BACKEND</span>
+    </div>
+
+    <div class="status-bar">
+      <span><span class="dot green"></span>ZOOM TRANSFORM: OPERATIONAL</span>
+      <span><span class="dot green"></span>EVALUATOR: WIRED</span>
+      <span><span class="dot green"></span>FASTAPI + DOCKER: READY</span>
+      <span><span class="dot orange"></span>TRAINING: PENDING NIGHTHAWK</span>
+      <span style="margin-left:auto; color:#666;">ARXIV 2602.07512</span>
+    </div>
+  </div>
+</body>
+</html>

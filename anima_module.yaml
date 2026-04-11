@@ -1,0 +1,68 @@
+apiVersion: anima.robotflow.io/v1
+kind: Module
+metadata:
+  name: project_greyhound
+  codename: GREYHOUND
+  wave: 10
+  theme: WARDOG
+  tier: T2
+  defense_score: 41
+spec:
+  paper:
+    title: "Adaptive Image Zoom-in with Bounding Box Transformation for UAV Object Detection"
+    arxiv: "2602.07512"
+    upstream: "https://github.com/twangnh/zoomdet_code"
+    yolo_upstream: "https://github.com/twangnh/zoomdet_yolo"
+  detector:
+    family: yolo26
+    base: yolo26m.pt
+    finetuned: yolo26m-uav.pt
+  datasets:
+    - name: mega_uav_1.8m
+      role: primary
+      status: unresolved
+    - name: visdrone
+      role: reference
+      status: unresolved
+    - name: uavdt
+      role: reference
+      status: unresolved
+    - name: seadronessee
+      role: reference
+      status: unresolved
+    - name: dronevehicle
+      role: optional
+      status: unresolved
+  compute:
+    backends: [cuda, mlx, cpu]
+    min_vram_gb: 14
+    target_vram_gb: 18
+    gpu_architecture: [sm_89, sm_80]
+  serving:
+    image: anima-greyhound:0.2.0
+    port: 8000
+    endpoints:
+      - path: /health
+        method: GET
+      - path: /predict
+        method: POST
+    docker:
+      compose: docker/docker-compose.yml
+      dockerfile: docker/Dockerfile
+  ros2:
+    package: anima_greyhound
+    node: greyhound_node
+    launch: launch/greyhound.launch.py
+    topics:
+      input: /camera/image_raw
+      detections: /greyhound/detections
+      zoomed: /greyhound/zoomed
+  artifacts:
+    checkpoints: /mnt/artifacts-datai/checkpoints/project_greyhound
+    exports: /mnt/artifacts-datai/exports/project_greyhound
+    logs: /mnt/artifacts-datai/logs/project_greyhound
+    hf_repo: ilessio-aiflowlab/project_greyhound
+  status:
+    phase: build-complete-no-training
+    training: blocked-on-nighthawk-mega-dataset
+    mvp_readiness: 0.72

@@ -8,7 +8,7 @@
 - Public YOLO repo reference: https://github.com/twangnh/zoomdet_yolo
 - Wave: 10 WARDOG
 - Tier: T2
-- Status: `Phase 1 scaffold complete`
+- Status: `Build complete — training deferred pending NIGHTHAWK mega dataset`
 - Mandatory detector contract: `YOLO26 only`
 
 GREYHOUND brings the paper's adaptive zoom transform into the ANIMA stack as a detector-front-end module for UAV imagery. The paper itself validates Faster R-CNN and YOLOv8; our build adapts the method to YOLO26 for Shenzhen demo deployment and dual-backend execution.
@@ -79,17 +79,31 @@ GREYHOUND brings the paper's adaptive zoom transform into the ANIMA stack as a d
 - Synthetic tests under `tests/`
 
 ## 9. Success Criteria
-- Phase 1:
+- Phase 1: ✅
   - project loads config successfully
   - backend auto-detection works
   - zoom transform can run on synthetic input
   - docs fully describe the build path
-- Phase 2:
-  - YOLO26 baseline established on at least one paper dataset
-  - ZoomDet front-end integrated into training and inference
-- Phase 3:
-  - metrics improve over YOLO26 baseline on small-object-heavy data
-  - MLX and CUDA outputs remain numerically close within project tolerance
+- Phase 2 (code ready, training deferred):
+  - [x] Dataset adapters for VisDrone, UAVDT, SeaDroneSee
+  - [x] Evaluator with greedy matching and JSON report
+  - [x] Training driver wired to paper hyperparameters
+  - [ ] YOLO26 baseline established on at least one paper dataset (training blocked on NIGHTHAWK)
+  - [ ] ZoomDet front-end integrated into live training loop (needs real data)
+- Phase 3 (plan locked in TRAINING_REPORT.md):
+  - [ ] metrics improve over YOLO26 baseline on small-object-heavy data
+  - [ ] MLX and CUDA outputs remain numerically close within project tolerance
+
+## 11. Build Plan Tracker
+| PRD | Title               | Status  |
+|-----|---------------------|---------|
+| 01  | Foundation          | ✅ done |
+| 02  | Core model          | ✅ done |
+| 03  | Inference           | ✅ done |
+| 04  | Evaluation          | ✅ done |
+| 05  | API + Docker        | ✅ done |
+| 06  | ROS2 integration    | ✅ done |
+| 07  | Production hardening| ✅ done (training deferred) |
 
 ## 10. Next Build Gate
 The next hard gate is dataset resolution plus availability of a valid `yolo26*-uav.pt` checkpoint. Without those two assets, the module can progress only in scaffold and synthetic mode.
